@@ -1,44 +1,72 @@
 # Weather API Wrapper (with Redis Caching)
 
-A Weather API service built with **Node.js**, **Express.js**, **Axios**, **Redis**, and **express-rate-limit** that fetches weather data from a 3rd-party weather API ([Visual Crossing Weather API](https://www.visualcrossing.com/weather-api)) and caches responses in Redis.
+A Weather API and web UI built with **Node.js**, **Express.js**, **Axios**, **Redis**, and **express-rate-limit**. It fetches live weather data from [Visual Crossing Weather API](https://www.visualcrossing.com/weather-api) and caches responses in Redis for 12 hours (`EX 43200`).
+
+Project URL: https://roadmap.sh/projects/weather-api-wrapper-service
 
 ## How It Works
 
-1. A client requests weather data for a city/location from the Weather API.
-2. The API checks **Redis** first using the normalized city/location as the cache key.
-3. **Cache Hit**: Returns the cached JSON response immediately.
-4. **Cache Miss**: Fetches live weather data from the **3rd-Party Weather Service** (Visual Crossing) via **Axios**, stores it in Redis with a **12-hour expiration** (`EX 43200`), and returns the response.
+1. The UI or client requests `GET /api/weather/:city`.
+2. Express checks **Redis** first using key `weather:<city>`.
+3. **Cache Hit**: Returns the cached JSON immediately (`"source": "cache"`).
+4. **Cache Miss**: Fetches live weather from **Visual Crossing** via **Axios**, stores it in Redis with `EX` TTL (`43200` seconds = 12 hours), and returns it (`"source": "api"`).
+5. `express-rate-limit` limits each IP to 60 requests per 15-minute window.
 
-## Tech Stack
+## Setup Guide
 
-- **Runtime & Framework**: Node.js + Express.js
-- **HTTP Client**: Axios
-- **In-Memory Cache**: Redis (`redis` client, using `EX` TTL for automatic key expiration)
-- **Rate Limiting**: `express-rate-limit` to protect the API from abuse
-- **Configuration**: Environment variables (`dotenv`) for API keys, Redis URL, and port
+### 1. Prerequisites
+- **Node.js** 18+
+- **Redis** running locally (or a hosted Redis URL)
+- A free **Visual Crossing** API key from [visualcrossing.com/weather-api](https://www.visualcrossing.com/weather-api)
 
-## Key Requirements & Best Practices
+### 2. Install Dependencies
 
-- **Environment Variables**: Store `WEATHER_API_KEY`, `REDIS_URL`, `CACHE_TTL_SECONDS` (e.g. `43200` for 12 hours), and `PORT` in `.env` (never hardcode secrets).
-- **Error Handling**: Return clean HTTP status codes and messages for invalid city names (`400`/`404`), upstream API failures (`502`/`503`), and rate-limit breaches (`429`).
-- **Rate Limiting**: Apply `express-rate-limit` across API routes.
-- **Graceful Caching**: Automatically expire stale weather entries via Redis `EX` so the cache stays fresh.
+```bash
+git clone https://github.com/DeepHiwase/Weather-APP.git
+cd Weather-APP
+npm install
+```
 
-## Planned Project Structure
+### 3. Start Redis (if running locally)
 
-```text
-Weather-APP/
-├── src/
-│   ├── config/
-│   │   └── redis.js        # Redis client setup
-│   ├── middleware/
-│   │   └── rateLimiter.js  # express-rate-limit configuration
-│   ├── services/
-│   │   └── weather.js      # Visual Crossing API client (Axios)
-│   └── routes/
-│       └── weather.js      # GET /api/weather/:city route with Redis cache
-├── .env.example
-├── server.js
-├── package.json
-└── README.md
+```bash
+# Using Docker
+docker run -d --name redis-weather -p 6379:6379 redis:alpine
+
+# Or using local Redis service
+sudo systemctl start redis-server
+```
+
+### 4. Configure Environment Variables
+
+Copy `.env.example` to `.env` and add your Visual Crossing API key:
+
+```bash
+cp .env.example .env
+```
+
+```env
+PORT=3000
+WEATHER_API_KEY=your_visual_crossing_api_key
+REDIS_URL=redis://localhost:6379
+CACHE_TTL_SECONDS=43200
+```
+
+### 5. Run the App
+
+```bash
+npm start
+```
+
+Open `http://localhost:3000` in your browser for the Weather UI, or query the API directly:
+
+```bash
+curl http://localhost:3000/api/weather/London
+curl http://localhost:3000/api/health
+```
+
+### 6. Run Tests
+
+```bash
+npm test
 ```
