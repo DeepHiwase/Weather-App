@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather App</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Weather App</h1>
+        <p class="subtitle">Powered by Visual Crossing &amp; Redis Cache</p>
+      </header>
+
+      <form id="search-form" class="search-form">
+        <input
+          id="city-input"
+          type="text"
+          placeholder="Enter city (e.g. London, Tokyo, Mumbai)"
+          required
+        />
+        <button type="submit">Get Weather</button>
+      </form>
+
+      <p id="status" class="status"></p>
+
+      <section id="weather-card" class="card hidden">
+        <div class="card-top">
+          <div>
+            <h2 id="location-name"></h2>
+            <p id="conditions" class="muted"></p>
+          </div>
+          <span id="source-badge" class="badge"></span>
+        </div>
+
+        <div class="temp-row">
+          <span id="temp-main" class="temp-main"></span>
+          <div class="metrics">
+            <span>Feels like: <strong id="feels-like"></strong></span>
+            <span>Humidity: <strong id="humidity"></strong></span>
+            <span>Wind: <strong id="wind"></strong></span>
+          </div>
+        </div>
+
+        <p id="description" class="description"></p>
+
+        <h3>5-Day Forecast</h3>
+        <ul id="forecast-list" class="forecast-list"></ul>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
